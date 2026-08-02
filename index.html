@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6학년 사회 | 위도와 태양을 보는 시간 (지구 공전·자전 시뮬레이션)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="header-badge">🏫 6학년 사회 · 계절과 위도</div>
+      <h1>위도에 따라 왜 태양을 보는 시간(낮의 길이)이 다를까?</h1>
+      <p class="subtitle">지구의 자전축 기울기(23.5°)와 공전이 만든 신비로운 낮과 밤의 차이!</p>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="simulation-layout">
+      <!-- Left Column: Big Earth Canvas Visualizer -->
+      <section class="visual-panel">
+        <div class="canvas-header">
+          <div class="status-indicator">
+            <span class="pulse-dot"></span>
+            <span id="current-season-badge" class="season-badge summer">☀️ 하지 (여름 · 6월)</span>
+          </div>
+          <div class="view-controls">
+            <button id="btn-toggle-rays" class="icon-btn active" title="태양 빛광선 토글">💡 빛광선</button>
+            <button id="btn-toggle-grid" class="icon-btn active" title="위도선 표시">🌐 위도선</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <!-- Big Earth Canvas -->
+          <canvas id="earthCanvas" width="700" height="580"></canvas>
+
+          <!-- Overlay Legend for Latitude Characters -->
+          <div class="character-overlay">
+            <div class="char-tag equator">
+              <span class="char-icon">🏝️</span>
+              <div class="char-info">
+                <strong>적도 (위도 0°)</strong>
+                <small id="equator-status">낮 12시간 / 밤 12시간</small>
+              </div>
+            </div>
+            <div class="char-tag arctic">
+              <span class="char-icon">❄️</span>
+              <div class="char-info">
+                <strong>북위 70° (고위도)</strong>
+                <small id="arctic-status">24시간 낮 (백야! 🌞)</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orbit Mini Map Visualizer -->
+        <div class="orbit-panel">
+          <div class="orbit-header">
+            <span>🌏 태양과 지구의 공전 궤도 (위에서 본 모습)</span>
+            <small>자전축의 기울어진 방향은 우주에서 항상 일정해요!</small>
+          </div>
+          <canvas id="orbitCanvas" width="660" height="150"></canvas>
+        </div>
+      </section>
+
+      <!-- Right Column: Control Dashboard & Analysis -->
+      <section class="dashboard-panel">
+        <!-- 1. Season Preset Selection -->
+        <div class="card preset-card">
+          <h3>📅 계절(공전 위치) 선택하기</h3>
+          <div class="season-grid">
+            <button class="season-btn active" data-season="summer">
+              <span class="emoji">☀️</span>
+              <span class="name">하지 (여름)</span>
+              <small>6월 21일경</small>
+            </button>
+            <button class="season-btn" data-season="autumn">
+              <span class="emoji">🍁</span>
+              <span class="name">추분 (가을)</span>
+              <small>9월 23일경</small>
+            </button>
+            <button class="season-btn" data-season="winter">
+              <span class="emoji">❄️</span>
+              <span class="name">동지 (겨울)</span>
+              <small>12월 22일경</small>
+            </button>
+            <button class="season-btn" data-season="spring">
+              <span class="emoji">🌸</span>
+              <span class="name">춘분 (봄)</span>
+              <small>3월 21일경</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Simulation Motion Controls -->
+        <div class="card control-card">
+          <div class="control-row">
+            <button id="btn-play-pause" class="primary-btn">
+              <span id="play-icon">⏸️</span> <span id="play-text">자전 일시정지</span>
+            </button>
+            <div class="slider-group">
+              <label for="spin-speed">자전 속도</label>
+              <input type="range" id="spin-speed" min="0.2" max="3" step="0.1" value="1">
+            </div>
+          </div>
+          <div class="slider-group full-width">
+            <div class="slider-label-row">
+              <label for="orbit-slider">지구 공전 위치 (1년 365일)</label>
+              <span id="orbit-angle-text">0° (6월 하지)</span>
+            </div>
+            <input type="range" id="orbit-slider" min="0" max="360" value="0">
+          </div>
+        </div>
+
+        <!-- 3. Real-time Sun Viewing Time Comparison -->
+        <div class="card daylight-card">
+          <h3>⏱️ 하루(24시간 자전) 동안 태양을 보는 시간</h3>
+          <p class="hint">지구가 한 바퀴 자전할 때 각 인물이 태양 빛을 받는 시간을 비교해보세요!</p>
+          
+          <div class="comparison-bars">
+            <!-- Equator Bar -->
+            <div class="bar-group">
+              <div class="bar-label">
+                <span>🏝️ 적도 (위도 0°)</span>
+                <strong id="hours-equator">12시간 00분</strong>
+              </div>
+              <div class="bar-track">
+                <div id="progress-equator" class="bar-fill equator" style="width: 50%;"></div>
+                <div class="marker-12h">12시간</div>
+              </div>
+            </div>
+
+            <!-- North 70° Bar -->
+            <div class="bar-group">
+              <div class="bar-label">
+                <span>❄️ 북위 70° (고위도)</span>
+                <strong id="hours-arctic" class="highlight-arctic">24시간 00분 (백야!)</strong>
+              </div>
+              <div class="bar-track">
+                <div id="progress-arctic" class="bar-fill arctic" style="width: 100%;"></div>
+                <div class="marker-12h">12시간</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Teacher's Explanation Note -->
+        <div class="card teacher-card">
+          <div class="teacher-header">
+            <span class="teacher-avatar">👩‍🏫</span>
+            <div>
+              <h3>선생님의 핵심 사회 쏙쏙!</h3>
+              <small>초등 6학년 핵심 개념 정리</small>
+            </div>
+          </div>
+          <div id="teacher-explanation" class="teacher-content">
+            <!-- Dynamically updated based on selected season -->
+          </div>
+        </div>
+
+        <!-- 5. Interactive Concept Quiz -->
+        <div class="card quiz-card">
+          <h3>💡 개념 확인 퀴즈!</h3>
+          <div id="quiz-container">
+            <p id="quiz-question">북위 70도 지역에서는 여름(하지)에 지구가 자전해도 밤이 오지 않고 하루 종일 해가 떠 있습니다. 이 현상을 무엇이라고 할까요?</p>
+            <div class="quiz-options">
+              <button class="quiz-btn" data-ans="1">① 극야 현상</button>
+              <button class="quiz-btn" data-ans="2">② 백야 현상</button>
+              <button class="quiz-btn" data-ans="3">③ 오로라 현상</button>
+            </div>
+            <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+      <p>초등학교 6학년 사회과 교육과정 연계 · 지구 자전축 23.5° 기울기 및 공전 시뮬레이션 인터랙티브 교구</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
